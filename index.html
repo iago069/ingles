@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoEconomy Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #2e7d32;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2e7d32, #4caf50);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .intro {
+            padding: 25px;
+            text-align: center;
+            background-color: #f1f8e9;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .game-board {
+            flex: 2;
+            min-width: 300px;
+            background-color: #c8e6c9;
+            border-radius: 10px;
+            padding: 15px;
+            position: relative;
+            min-height: 400px;
+        }
+        
+        .game-info {
+            flex: 1;
+            min-width: 250px;
+            background-color: #e8f5e9;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .player {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s ease;
+        }
+        
+        #player1 {
+            background-color: #ff5722;
+            color: white;
+        }
+        
+        #player2 {
+            background-color: #2196f3;
+            color: white;
+        }
+        
+        .space {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.8rem;
+            padding: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .space.sustainable {
+            background-color: #a5d6a7;
+        }
+        
+        .space.unsustainable {
+            background-color: #ffcdd2;
+        }
+        
+        .space.decision {
+            background-color: #bbdefb;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            background-color: #4caf50;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            background-color: #2e7d32;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .dice {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 15px auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-board {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        
+        .score.player1 {
+            background-color: #ffe0b2;
+        }
+        
+        .score.player2 {
+            background-color: #bbdefb;
+        }
+        
+        .goal-indicator {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4caf50, #2e7d32);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal h2 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+        
+        .modal p {
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+        
+        .highlight {
+            background-color: #fff9c4;
+            padding: 3px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        .winner {
+            font-size: 2rem;
+            color: #ff9800;
+            margin: 20px 0;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>EcoEconomy Game</h1>
+            <p>Learn about economic sustainability through play!</p>
+        </header>
+        
+        <div class="intro">
+            <h2>Make sustainable choices for your business!</h2>
+            <p>Roll the dice, move around the board, and make decisions that are good for the environment, society, and your wallet.</p>
+            <p><strong>Goal:</strong> Be the first to reach 100 points and complete 2 laps around the board!</p>
+        </div>
+        
+        <div class="game-container">
+            <div class="game-board" id="gameBoard">
+                <!-- Game board will be generated by JavaScript -->
+            </div>
+            
+            <div class="game-info">
+                <h2>Game Info</h2>
+                <p>Current Player: <span id="currentPlayer">Player 1</span></p>
+                
+                <div class="dice" id="dice">
+                    ?
+                </div>
+                
+                <div class="controls">
+                    <button id="rollDice">Roll Dice</button>
+                    <button id="nextTurn" disabled>Next Turn</button>
+                </div>
+                
+                <div class="score-board">
+                    <h3>Scores</h3>
+                    <div class="score player1">
+                        <span>Player 1 (Eco):</span>
+                        <span id="score1">0 points</span>
+                    </div>
+                    <div class="score player2">
+                        <span>Player 2 (Green):</span>
+                        <span id="score2">0 points</span>
+                    </div>
+                </div>
+                
+                <div class="goal-indicator">
+                    <h3>Progress</h3>
+                    <p>Laps completed: <span id="laps">0</span>/2</p>
+                    <div class="progress-bar">
+                        <div class="progress" id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div id="message" style="margin-top: 20px; padding: 10px; background-color: #f1f8e9; border-radius: 8px; display: none;">
+                    <!-- Messages will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="decisionModal">
+        <div class="modal-content">
+            <h2>Business Decision</h2>
+            <p id="decisionText">You have an important choice to make for your business.</p>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 20px;">
+                <button id="optionA">Option A</button>
+                <button id="optionB">Option B</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="winModal">
+        <div class="modal-content">
+            <h2>Congratulations!</h2>
+            <div class="winner" id="winnerText">Player 1 Wins!</div>
+            <p id="winMessage">You've successfully balanced profit with sustainability!</p>
+            <p>You reached 100 points and completed 2 laps around the board.</p>
+            <button id="restartGame">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game data
+        const gameData = {
+            currentPlayer: 1,
+            playerPositions: { 1: 0, 2: 0 },
+            playerScores: { 1: 0, 2: 0 },
+            playerLaps: { 1: 0, 2: 0 },
+            diceValue: 0,
+            gameSpaces: [
+                { type: "sustainable", title: "Solar Power", message: "You invested in solar panels! +20 points for sustainable energy.", points: 20 },
+                { type: "unsustainable", title: "Plastic Waste", message: "Your business produced too much plastic waste. -15 points.", points: -15 },
+                { type: "decision", title: "Supplier Choice", message: "Choose between a cheap but unsustainable supplier or an ethical but expensive one." },
+                { type: "sustainable", title: "Recycling Program", message: "You started a recycling program! +15 points.", points: 15 },
+                { type: "unsustainable", title: "Water Pollution", message: "Your factory polluted a local river. -20 points and clean-up costs.", points: -20 },
+                { type: "sustainable", title: "Local Sourcing", message: "You switched to local suppliers! +10 points for supporting community.", points: 10 },
+                { type: "decision", title: "Employee Benefits", message: "Should you invest in employee wellness programs or keep costs low?" },
+                { type: "unsustainable", title: "Deforestation", message: "Your company contributed to deforestation. -25 points.", points: -25 },
+                { type: "sustainable", title: "Green Packaging", message: "You switched to eco-friendly packaging! +15 points.", points: 15 },
+                { type: "sustainable", title: "Carbon Neutral", message: "Your business became carbon neutral! +30 points.", points: 30 },
+                { type: "decision", title: "Product Materials", message: "Choose between cheap synthetic materials or sustainable natural ones." },
+                { type: "unsustainable", title: "Energy Waste", message: "Your offices waste too much energy. -10 points.", points: -10 }
+            ],
+            decisionSpaces: {
+                2: {
+                    question: "Your clothing company needs to choose a supplier:",
+                    optionA: "Cheap supplier (unsustainable practices)",
+                    optionB: "Ethical supplier (sustainable practices)",
+                    resultA: "You saved money initially but faced criticism later. -10 points.",
+                    resultB: "Customers love your ethical choice! +20 points.",
+                    pointsA: -10,
+                    pointsB: 20
+                },
+                6: {
+                    question: "Should you invest in employee wellness programs?",
+                    optionA: "Yes, invest in employees",
+                    optionB: "No, keep costs low",
+                    resultA: "Happy employees are more productive! +15 points.",
+                    resultB: "Employees are unhappy and productivity dropped. -15 points.",
+                    pointsA: 15,
+                    pointsB: -15
+                },
+                10: {
+                    question: "Choose materials for your products:",
+                    optionA: "Cheap synthetic materials",
+                    optionB: "Sustainable natural materials",
+                    resultA: "Short-term savings but environmental damage. -15 points.",
+                    resultB: "Eco-conscious customers pay premium prices! +25 points.",
+                    pointsA: -15,
+                    pointsB: 25
+                }
+            },
+            gameActive: true,
+            winningScore: 100,
+            winningLaps: 2
+        };
+
+        // Initialize the game
+        function initGame() {
+            createGameBoard();
+            updateScores();
+            updateProgress();
+            
+            // Add event listeners
+            document.getElementById('rollDice').addEventListener('click', rollDice);
+            document.getElementById('nextTurn').addEventListener('click', nextTurn);
+            document.getElementById('optionA').addEventListener('click', () => makeDecision('A'));
+            document.getElementById('optionB').addEventListener('click', () => makeDecision('B'));
+            document.getElementById('restartGame').addEventListener('click', restartGame);
+        }
+
+        // Create the game board with spaces
+        function createGameBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            // Create player pieces
+            const player1 = document.createElement('div');
+            player1.id = 'player1';
+            player1.className = 'player';
+            player1.textContent = '1';
+            board.appendChild(player1);
+            
+            const player2 = document.createElement('div');
+            player2.id = 'player2';
+            player2.className = 'player';
+            player2.textContent = '2';
+            board.appendChild(player2);
+            
+            // Create game spaces in a circular pattern
+            const radius = 150;
+            const centerX = 200;
+            const centerY = 200;
+            const totalSpaces = gameData.gameSpaces.length;
+            
+            for (let i = 0; i < totalSpaces; i++) {
+                const angle = (i / totalSpaces) * 2 * Math.PI;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                
+                const space = document.createElement('div');
+                space.className = `space ${gameData.gameSpaces[i].type}`;
+                space.style.left = `${x}px`;
+                space.style.top = `${y}px`;
+                space.innerHTML = `<strong>${gameData.gameSpaces[i].title}</strong>`;
+                board.appendChild(space);
+            }
+            
+            updatePlayerPositions();
+        }
+
+        // Update player positions on the board
+        function updatePlayerPositions() {
+            const radius = 150;
+            const centerX = 200;
+            const centerY = 200;
+            const totalSpaces = gameData.gameSpaces.length;
+            
+            for (let playerId of [1, 2]) {
+                const position = gameData.playerPositions[playerId];
+                const angle = (position / totalSpaces) * 2 * Math.PI;
+                const x = centerX + radius * Math.cos(angle) - 30;
+                const y = centerY + radius * Math.sin(angle) - 30;
+                
+                const playerElement = document.getElementById(`player${playerId}`);
+                playerElement.style.left = `${x}px`;
+                playerElement.style.top = `${y}px`;
+            }
+        }
+
+        // Roll the dice
+        function rollDice() {
+            if (!gameData.gameActive) return;
+            
+            const diceValue = Math.floor(Math.random() * 6) + 1;
+            gameData.diceValue = diceValue;
+            
+            // Display dice value
+            document.getElementById('dice').textContent = diceValue;
+            
+            // Move player
+            const currentPlayer = gameData.currentPlayer;
+            const previousPosition = gameData.playerPositions[currentPlayer];
+            gameData.playerPositions[currentPlayer] = 
+                (gameData.playerPositions[currentPlayer] + diceValue) % gameData.gameSpaces.length;
+            
+            // Check if player completed a lap
+            if (gameData.playerPositions[currentPlayer] < previousPosition) {
+                gameData.playerLaps[currentPlayer]++;
+                updateProgress();
+                
+                const messageElement = document.getElementById('message');
+                messageElement.style.display = 'block';
+                messageElement.innerHTML = `<strong>Completed Lap!</strong> Player ${currentPlayer} has completed ${gameData.playerLaps[currentPlayer]} laps!`;
+            }
+            
+            updatePlayerPositions();
+            
+            // Check space type and handle accordingly
+            const spaceIndex = gameData.playerPositions[currentPlayer];
+            const space = gameData.gameSpaces[spaceIndex];
+            
+            const messageElement = document.getElementById('message');
+            messageElement.style.display = 'block';
+            
+            if (space.type === 'sustainable' || space.type === 'unsustainable') {
+                messageElement.innerHTML = `<strong>${space.title}:</strong> ${space.message}`;
+                gameData.playerScores[currentPlayer] += space.points;
+                updateScores();
+                
+                // Enable next turn button
+                document.getElementById('nextTurn').disabled = false;
+                document.getElementById('rollDice').disabled = true;
+                
+                // Check for win condition
+                checkWinCondition();
+            } else if (space.type === 'decision') {
+                // Show decision modal
+                showDecisionModal(spaceIndex);
+            }
+        }
+
+        // Show decision modal
+        function showDecisionModal(spaceIndex) {
+            const decision = gameData.decisionSpaces[spaceIndex];
+            if (!decision) return;
+            
+            document.getElementById('decisionText').textContent = decision.question;
+            document.getElementById('optionA').textContent = decision.optionA;
+            document.getElementById('optionB').textContent = decision.optionB;
+            document.getElementById('decisionModal').style.display = 'flex';
+        }
+
+        // Make a decision
+        function makeDecision(option) {
+            const currentPlayer = gameData.currentPlayer;
+            const spaceIndex = gameData.playerPositions[currentPlayer];
+            const decision = gameData.decisionSpaces[spaceIndex];
+            
+            const messageElement = document.getElementById('message');
+            messageElement.style.display = 'block';
+            
+            if (option === 'A') {
+                messageElement.innerHTML = `<strong>Decision Result:</strong> ${decision.resultA}`;
+                gameData.playerScores[currentPlayer] += decision.pointsA;
+            } else {
+                messageElement.innerHTML = `<strong>Decision Result:</strong> ${decision.resultB}`;
+                gameData.playerScores[currentPlayer] += decision.pointsB;
+            }
+            
+            updateScores();
+            document.getElementById('decisionModal').style.display = 'none';
+            
+            // Enable next turn button
+            document.getElementById('nextTurn').disabled = false;
+            document.getElementById('rollDice').disabled = true;
+            
+            // Check for win condition
+            checkWinCondition();
+        }
+
+        // Move to next turn
+        function nextTurn() {
+            if (!gameData.gameActive) return;
+            
+            gameData.currentPlayer = gameData.currentPlayer === 1 ? 2 : 1;
+            document.getElementById('currentPlayer').textContent = `Player ${gameData.currentPlayer}`;
+            
+            // Reset controls
+            document.getElementById('nextTurn').disabled = true;
+            document.getElementById('rollDice').disabled = false;
+            document.getElementById('dice').textContent = '?';
+            
+            // Hide message
+            document.getElementById('message').style.display = 'none';
+        }
+
+        // Update score display
+        function updateScores() {
+            document.getElementById('score1').textContent = `${gameData.playerScores[1]} points`;
+            document.getElementById('score2').textContent = `${gameData.playerScores[2]} points`;
+        }
+
+        // Update progress display
+        function updateProgress() {
+            const currentPlayer = gameData.currentPlayer;
+            const laps = gameData.playerLaps[currentPlayer];
+            document.getElementById('laps').textContent = laps;
+            
+            // Calculate progress percentage for progress bar
+            const scoreProgress = Math.min(gameData.playerScores[currentPlayer] / gameData.winningScore * 50, 50);
+            const lapsProgress = Math.min(laps / gameData.winningLaps * 50, 50);
+            const totalProgress = scoreProgress + lapsProgress;
+            
+            document.getElementById('progressBar').style.width = `${totalProgress}%`;
+        }
+
+        // Check if a player has won
+        function checkWinCondition() {
+            for (let playerId of [1, 2]) {
+                if (gameData.playerScores[playerId] >= gameData.winningScore && 
+                    gameData.playerLaps[playerId] >= gameData.winningLaps) {
+                    // Player wins!
+                    gameData.gameActive = false;
+                    showWinScreen(playerId);
+                    return;
+                }
+            }
+        }
+
+        // Show win screen
+        function showWinScreen(playerId) {
+            document.getElementById('winnerText').textContent = `Player ${playerId} Wins!`;
+            document.getElementById('winMessage').textContent = 
+                `Player ${playerId} has reached ${gameData.playerScores[playerId]} points and completed ${gameData.playerLaps[playerId]} laps!`;
+            document.getElementById('winModal').style.display = 'flex';
+            
+            // Disable game controls
+            document.getElementById('rollDice').disabled = true;
+            document.getElementById('nextTurn').disabled = true;
+        }
+
+        // Restart the game
+        function restartGame() {
+            // Reset game data
+            gameData.currentPlayer = 1;
+            gameData.playerPositions = { 1: 0, 2: 0 };
+            gameData.playerScores = { 1: 0, 2: 0 };
+            gameData.playerLaps = { 1: 0, 2: 0 };
+            gameData.diceValue = 0;
+            gameData.gameActive = true;
+            
+            // Update UI
+            document.getElementById('currentPlayer').textContent = 'Player 1';
+            document.getElementById('dice').textContent = '?';
+            document.getElementById('rollDice').disabled = false;
+            document.getElementById('nextTurn').disabled = true;
+            document.getElementById('message').style.display = 'none';
+            document.getElementById('winModal').style.display = 'none';
+            
+            // Reset board and scores
+            updateScores();
+            updateProgress();
+            updatePlayerPositions();
+        }
+
+        // Initialize the game when page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
